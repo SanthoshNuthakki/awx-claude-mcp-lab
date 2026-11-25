@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "awx": {
+      "command": "uvx",
+      "args": ["awx-mcp-server"],
+      "env": {
+        "AWX_URL": "http://localhost:8080",
+        "AWX_TOKEN": "PASTE_TOKEN_HERE",
+        "AWX_VERIFY_SSL": "false"
+      }
+    }
+  }
+}

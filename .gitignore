@@ -1,0 +1,18 @@
+# Secrets: never commit
+*.pem
+*.key
+awx_lab
+awx_lab.pub
+*.token
+.env
+claude_desktop_config.json
+
+# Terraform (if added later)
+*.tfstate
+*.tfstate.*
+.terraform/
+terraform.tfvars
+
+# Misc
+*.zip
+.DS_Store

@@ -1,0 +1,20 @@
+---
+- name: Report system information (read-only)
+  hosts: all
+  tasks:
+    - name: Uptime
+      ansible.builtin.command: uptime -p
+      register: up
+      changed_when: false
+
+    - name: Root disk usage
+      ansible.builtin.command: df -h /
+      register: disk
+      changed_when: false
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg:
+          - "{{ inventory_hostname }}: {{ ansible_distribution }} {{ ansible_distribution_version }}"
+          - "{{ up.stdout }}"
+          - "{{ disk.stdout_lines }}"

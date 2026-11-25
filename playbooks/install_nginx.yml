@@ -1,0 +1,21 @@
+---
+- name: Install nginx with a test page
+  hosts: all
+  become: true
+  tasks:
+    - name: Install nginx
+      ansible.builtin.package:
+        name: nginx
+        state: present
+
+    - name: Deploy test page
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: "Hello from {{ inventory_hostname }}, deployed by AWX\n"
+        mode: "0644"
+
+    - name: Start and enable nginx
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true

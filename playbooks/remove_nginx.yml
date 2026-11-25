@@ -1,0 +1,15 @@
+---
+- name: Remove nginx (rollback for install_nginx.yml)
+  hosts: all
+  become: true
+  tasks:
+    - name: Stop nginx
+      ansible.builtin.service:
+        name: nginx
+        state: stopped
+      failed_when: false
+
+    - name: Remove nginx
+      ansible.builtin.package:
+        name: nginx
+        state: absent
