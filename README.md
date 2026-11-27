@@ -42,7 +42,7 @@ docs/        Step-by-step guides and the demo script
 - AWX Operator `2.19.1`
 - k3s `v1.37.1+k3s1`
 - Ubuntu on WSL2 (Windows laptop)
-- MCP server: community package [`awx-mcp-server`](https://pypi.org/project/awx-mcp-server) (third party, review before use)
+- MCP server: community package awx-mcp-server 1.2.0, run with the mcp library pinned below version 2 (third party, review before use)
 
 ## Security rules for this repo
 
