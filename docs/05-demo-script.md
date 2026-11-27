@@ -33,3 +33,17 @@ Step 7 shows the guardrail: Claude is limited by AWX RBAC, not by trust.
 - AWX keeps an audit trail of every job.
 - Next steps: approval gates for risky templates, more playbooks, HTTPS, always-on AWX
   (or Red Hat AAP with its official MCP server) for production.
+
+## Screenshots from the lab run
+
+Claude lists the approved job templates in AWX:
+
+![Claude lists the four AWX job templates](images/01-list-job-templates.png)
+
+Claude runs lab-ping and confirms both servers are reachable:
+
+![Claude runs lab-ping on both servers](images/02-run-lab-ping.png)
+
+Claude runs lab-system-info and summarizes OS and disk space:
+
+![Claude runs lab-system-info and summarizes the results](images/03-run-lab-system-info.png)
