@@ -98,5 +98,5 @@ kubectl get secret awx-demo-admin-password -n awx -o jsonpath="{.data.password}"
 
 ## 1.7 After a laptop restart
 
-Run `scripts/awx-up.sh` from the repo. It starts k3s, waits for the AWX pods and re-creates the port-forward.
+Run `bash scripts/awx-up.sh` from the repo. It starts k3s, waits for the AWX pods and re-creates the port-forward.
 Data (database, templates, tokens) is kept on disk.
