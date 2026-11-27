@@ -1,6 +1,6 @@
 #!/bin/bash
 # Resume the AWX lab after the laptop/WSL restarts, then port-forward the UI.
-# Usage: ~/awx-claude-mcp-lab/scripts/awx-up.sh   (keep this window open)
+# Usage: bash ~/awx-claude-mcp-lab/scripts/awx-up.sh (keep this window open)
 export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
 sudo systemctl start k3s
