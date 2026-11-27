@@ -8,7 +8,7 @@
 | Operator pod `1/2 ImagePullBackOff`, image `gcr.io/kubebuilder/kube-rbac-proxy` | That registry was shut down | Use the `images:` override in `k8s/kustomization.yaml`, then `kubectl apply -k .` |
 | `kubectl apply` ran but `awx-demo.yaml` is missing | Pasted several commands at once; `kubectl wait` blocked the rest | Paste one block at a time |
 | Browser: `localhost refused to connect` on port 30080 | WSL2 does not forward the NodePort to Windows | `kubectl port-forward -n awx svc/awx-demo-service 8080:80 --address 0.0.0.0`, then use port 8080 |
-| After restart, AWX not reachable | k3s or port-forward not running | Run `scripts/awx-up.sh`, keep the window open |
+| After restart, AWX not reachable | k3s or port-forward not running | Run `bash scripts/awx-up.sh`, keep the window open |
 | Job fails with SSH timeout to servers | Outbound SSH blocked, wrong IP, or security group closed | Test `ssh -i ~/.ssh/awx_lab ubuntu@<ip>` from Ubuntu; fix `ansible_host` |
 | Project sync fails | Repo is private or unreachable | Make it public, or add a Source Control credential |
 | MCP server not shown in Claude | JSON error, `uvx` not on PATH, or Claude not fully restarted | Fix JSON, use the full `uvx` path, quit from the system tray and reopen |
