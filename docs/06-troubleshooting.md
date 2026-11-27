@@ -22,3 +22,5 @@ kubectl describe pod <pod> -n awx | tail -20
 kubectl logs -f deploy/awx-operator-controller-manager -n awx -c awx-manager
 sudo systemctl status k3s --no-pager
 ```
+| Claude: `awx` shows "server disconnected" and the log prints the command-line help | `uvx awx-mcp-server` runs the CLI, not the MCP server | Use args `--from awx-mcp-server python -m awx_mcp_server` |
+| Claude: log shows `'Server' object has no attribute 'list_tools'` | mcp library 2.x is not supported by awx-mcp-server 1.2.0 | Add `--with "mcp<2"` to the args; also use `AWX_BASE_URL` instead of `AWX_URL` |
