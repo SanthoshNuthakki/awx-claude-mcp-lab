@@ -2,7 +2,7 @@
 
 ## Before the demo
 
-- [ ] `scripts/awx-up.sh` running (AWX at http://localhost:8080)
+- [ ] `bash scripts/awx-up.sh` running (AWX at http://localhost:8080)
 - [ ] Both target servers up, IPs updated in the AWX inventory
 - [ ] `lab-ping` launched once from the UI and green
 - [ ] Claude Desktop restarted, `awx` shows running
