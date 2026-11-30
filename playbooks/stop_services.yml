@@ -1,0 +1,60 @@
+---
+- name: Stop the managed services before patching
+  hosts: all
+  become: true
+  vars_files:
+    - vars/services.yml
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Note which managed services are running now
+      ansible.builtin.set_fact:
+        running_now: "{{ running_now | default([]) + [item] }}"
+      loop: "{{ managed_services }}"
+      when: (ansible_facts.services[item ~ '.service'].state | default('absent')) == 'running'
+
+    - name: Read the list from an earlier stop, if any
+      ansible.builtin.slurp:
+        src: "{{ state_file }}"
+      register: previous
+      failed_when: false
+
+    - name: Work out which services to restore later (start order)
+      ansible.builtin.set_fact:
+        to_restore: >-
+          {{ managed_services
+             | select('in', (running_now | default([])) + (previous.content | default('') | b64decode).split())
+             | list }}
+
+    - name: Create the state directory
+      ansible.builtin.file:
+        path: "{{ state_dir }}"
+        state: directory
+        mode: "0755"
+
+    - name: Save the list for the start playbook
+      ansible.builtin.copy:
+        dest: "{{ state_file }}"
+        content: "{{ to_restore | join('\n') }}\n"
+        mode: "0644"
+
+    - name: Stop services in reverse start order
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: stopped
+      loop: "{{ managed_services | reverse | list }}"
+      when: item in to_restore
+
+    - name: Re-check service states
+      ansible.builtin.service_facts:
+
+    - name: Confirm nothing is still running
+      ansible.builtin.assert:
+        that: (ansible_facts.services[item ~ '.service'].state | default('stopped')) != 'running'
+        fail_msg: "{{ item }} is still running on {{ inventory_hostname }}"
+      loop: "{{ managed_services }}"
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: stopped {{ to_restore }}. The start playbook will restore exactly these."

@@ -36,6 +36,7 @@ docs/        Step-by-step guides and the demo script
 4. [docs/04-claude-mcp.md](docs/04-claude-mcp.md): connect Claude to AWX
 5. [docs/05-demo-script.md](docs/05-demo-script.md): what to say and run when demoing
 6. [docs/06-troubleshooting.md](docs/06-troubleshooting.md): problems we hit and how we fixed them
+7. [docs/07-patching-usecase.md](docs/07-patching-usecase.md): Use case: stop services, patch, start services through Claude
 
 ## Versions used in this lab (Nov 2026)
 

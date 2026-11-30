@@ -1,0 +1,23 @@
+---
+- name: Show the state of the managed services (read-only)
+  hosts: all
+  become: true
+  vars_files:
+    - vars/services.yml
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: Report each service
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ item }} is {{ ansible_facts.services[item ~ '.service'].state | default('not installed') }} (boot: {{ ansible_facts.services[item ~ '.service'].status | default('n/a') }})"
+      loop: "{{ managed_services }}"
+
+    - name: Check for an open patch window
+      ansible.builtin.stat:
+        path: "{{ state_file }}"
+      register: window
+
+    - name: Report patch window
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: {{ 'PATCH WINDOW OPEN - services were stopped and not yet restored' if window.stat.exists else 'no open patch window' }}"

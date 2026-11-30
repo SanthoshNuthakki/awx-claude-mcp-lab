@@ -1,0 +1,11 @@
+---
+# Services managed during a patch window.
+# List them in START order (dependencies first). Stop order is the reverse.
+managed_services:
+  - memcached
+  - redis-server
+  - nginx
+
+# Where the stop playbook remembers which services were running.
+state_dir: /var/lib/patching
+state_file: /var/lib/patching/running_services.txt

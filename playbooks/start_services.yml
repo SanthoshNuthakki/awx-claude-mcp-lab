@@ -1,0 +1,51 @@
+---
+- name: Start the managed services after patching
+  hosts: all
+  become: true
+  vars_files:
+    - vars/services.yml
+  vars:
+    start_all: false
+  tasks:
+    - name: Read the list saved by the stop playbook
+      ansible.builtin.slurp:
+        src: "{{ state_file }}"
+      register: saved
+      failed_when: false
+
+    - name: Decide which services to start (start order)
+      ansible.builtin.set_fact:
+        to_start: >-
+          {{ managed_services
+             if (start_all | bool)
+             else managed_services | select('in', (saved.content | default('') | b64decode).split()) | list }}
+
+    - name: Say when there is nothing to start
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: no saved list (stop playbook not run, or already restored). Use start_all=true to start everything."
+      when: to_start | length == 0
+
+    - name: Start services in order
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        state: started
+      loop: "{{ to_start }}"
+
+    - name: Re-check service states
+      ansible.builtin.service_facts:
+
+    - name: Confirm the services are running
+      ansible.builtin.assert:
+        that: ansible_facts.services[item ~ '.service'].state == 'running'
+        fail_msg: "{{ item }} is not running on {{ inventory_hostname }}"
+      loop: "{{ to_start }}"
+
+    - name: Close the patch window
+      ansible.builtin.file:
+        path: "{{ state_file }}"
+        state: absent
+      when: to_start | length > 0
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg: "{{ inventory_hostname }}: started {{ to_start }}."

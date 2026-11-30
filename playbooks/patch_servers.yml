@@ -1,0 +1,53 @@
+---
+- name: Apply OS patches (the services must be stopped first)
+  hosts: all
+  become: true
+  serial: "{{ patch_serial | default(1) }}"
+  vars_files:
+    - vars/services.yml
+  vars:
+    allow_reboot: false
+    skip_stop_check: false
+  tasks:
+    - name: Gather service facts
+      ansible.builtin.service_facts:
+
+    - name: List managed services that are still running
+      ansible.builtin.set_fact:
+        still_running: "{{ still_running | default([]) + [item] }}"
+      loop: "{{ managed_services }}"
+      when: (ansible_facts.services[item ~ '.service'].state | default('absent')) == 'running'
+
+    - name: Refuse to patch while services are running
+      ansible.builtin.assert:
+        that: (still_running | default([])) | length == 0 or (skip_stop_check | bool)
+        fail_msg: "Still running on {{ inventory_hostname }}: {{ still_running | default([]) }}. Run the stop template first."
+
+    - name: Refresh the package index
+      ansible.builtin.apt:
+        update_cache: true
+        lock_timeout: 300
+
+    - name: Upgrade installed packages
+      ansible.builtin.apt:
+        upgrade: safe
+        lock_timeout: 300
+      register: upgrade_result
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+
+    - name: Check whether a reboot is required
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: reboot_flag
+
+    - name: Reboot when required and allowed
+      ansible.builtin.reboot:
+        reboot_timeout: 900
+      when: reboot_flag.stat.exists and (allow_reboot | bool)
+
+    - name: Summary
+      ansible.builtin.debug:
+        msg:
+          - "{{ inventory_hostname }}: packages {{ 'upgraded' if upgrade_result.changed else 'already up to date' }}"
+          - "Reboot was required: {{ reboot_flag.stat.exists }}. Reboot done by this run: {{ reboot_flag.stat.exists and (allow_reboot | bool) }}"

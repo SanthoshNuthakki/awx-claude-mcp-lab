@@ -1,0 +1,27 @@
+---
+- name: Install and start the managed services (one-time setup)
+  hosts: all
+  become: true
+  vars_files:
+    - vars/services.yml
+  tasks:
+    - name: Install packages
+      ansible.builtin.apt:
+        name: "{{ managed_services }}"
+        state: present
+        update_cache: true
+        cache_valid_time: 3600
+        lock_timeout: 300
+
+    - name: Enable and start services
+      ansible.builtin.systemd:
+        name: "{{ item }}"
+        enabled: true
+        state: started
+      loop: "{{ managed_services }}"
+
+    - name: Deploy a test page for nginx
+      ansible.builtin.copy:
+        dest: /var/www/html/index.html
+        content: "Hello from {{ inventory_hostname }}, services managed by AWX\n"
+        mode: "0644"
